@@ -613,7 +613,35 @@
 
 (def element ModalWindowPreferences () dispatch_size_change=true
 	(macro MODAL_WINDOW_INIT)
-	(macro MODAL_WINDOW_BG)
+	# original backdrop: live blur of the current port/scene -- (macro MODAL_WINDOW_BG)
+	# custom static background (cover crop, any resolution/aspect ratio)
+	(block
+		(class $FullsizeAbsolute)
+		(style
+			(backgroundImage = "'url:../bg/beij.jpg'")
+			(backgroundSize = "cover")
+		)
+		(controller $Animation
+			(bindcall play  duration=0.2
+							from = "{ alpha: 0 }"
+							to = "{ alpha: 1 }"
+							action="killAll"
+							(event "startShow")
+			)
+			(bindcall play  duration=0.2
+							delay=0.2
+							from = "{ alpha: 1 }"
+							to = "{ alpha: 0 }"
+							action="killAll"
+							(event "startHide")
+			)
+		)
+	)
+	# darkening layer so the white labels stay readable on a bright picture
+	(block
+		(class $FullsizeAbsolute)
+		(style (backgroundColor = 0x66000000))
+	)
 
 	(scope
 		(event evNavBtnClicked)

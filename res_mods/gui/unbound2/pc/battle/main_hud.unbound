@@ -1,3 +1,35 @@
+# by:YunTianJinShi
+# ---- battle hud localization (zh/en/de/fr/ru/ja/ko/es, fallback en) ----
+# ---- 「被N艘敌舰瞄准」（focusedEnemies）----
+(def constant FOCUS_PREFIX {
+	'zh': '被 ', 'en': 'Aimed at by ', 'de': 'Zielscheibe von ', 'fr': 'Visé par ',
+	'ru': 'Под прицелом ', 'ja': '敵艦 ', 'ko': '적함 ', 'es': 'Apuntado por ' })
+(def constant FOCUS_SUFFIX {
+	'zh': ' 艘敌舰瞄准', 'en': ' ships', 'de': ' Schiffen', 'fr': ' navires',
+	'ru': ' кораблей', 'ja': ' 隻から照準されています', 'ko': ' 척에게 조준되고 있습니다', 'es': ' buques' })
+
+(def element BattleFocusedByCount () layout=true
+	(scope
+		(var bi:gfx = "$datahub.getSingleEntity(CC.battleIndication)")
+		(var focused:number = "bi ? bi.alertIndication.focusedEnemies : 0" (event "bi.alertIndication.evFocusedEnemiesChanged"))
+
+		(var locProbe:str = "tr('IDS_DESTROYER')")
+		(var lang:str = "locProbe == '驱逐舰' ? 'zh' : locProbe == 'Zerstörer' ? 'de' : locProbe == 'Эсминец' ? 'ru' : locProbe == '駆逐艦' ? 'ja' : locProbe == '구축함' ? 'ko' : locProbe == 'Destructor' ? 'es' : 'en'")
+	)
+	(style (position = "absolute"))
+
+	(block
+		(bind visible "focused > 0")
+		(style (width = "420") (hitTest = false))
+		(tf
+			(class $TextDefaultBold20NM)
+			(style (textAlign = "left") (textColor = 0xFF3DDC84))
+			(bind text "FOCUS_PREFIX[lang] + focused + FOCUS_SUFFIX[lang]")
+		)
+	)
+)
+
+
 (def element MainHud () layout=true
 	(scope
 		
@@ -149,6 +181,22 @@
 			)
 		)
 		(bindcall recreate (bind trigger "invitationEntity"))
+	)
+
+	(element BattleFocusedByCount
+		(style (position = "absolute") (bind left "stageWidth * 0.219 + 57") (top = "861"))
+	)
+
+	(controller $Instance renderer='LowerLog'
+		(exprs
+			(style
+				(position = "absolute")
+				# 底部战斗日志: 屏幕 y≈704..792 (红框内), 位于播报下方、已发现列表(≈801)上方
+				(bind left "stageWidth * 0.219")
+				(bind bottom "stageHeight * 0.191")
+				(width = "520")
+			)
+		)
 	)
 
 	
@@ -369,9 +417,6 @@
 		)
 		
 		(element BattleMinimapUb2 $autoPerfTestGroup='minimap')
-(element BattleFocusedByCount
-		(style (position = "absolute") (bind left "stageWidth * 0.219 + 57") (top = "861"))
-	)
 	)
 )
 
@@ -426,13 +471,6 @@
 		)
 	)
 
-	(element LowerLog $autoPerfTestGroup="'logs'"
-		(style
-			(marginBottom = "XS")
-			(hitTest = "false")
-		)
-	)
-
 	(element AngleControl $autoPerfTestGroup="'indicator_angle'"
 		(style
 			(marginBottom = 17)
@@ -460,32 +498,5 @@
 	)
 )
 
-(def constant FOCUS_PREFIX {
-	'zh': '被 ', 'en': 'Aimed at by ', 'de': 'Zielscheibe von ', 'fr': 'Visé par ',
-	'ru': 'Под прицелом ', 'ja': '敵艦 ', 'ko': '적함 ', 'es': 'Apuntado por ' })
 
-(def constant FOCUS_SUFFIX {
-	'zh': ' 艘敌舰瞄准', 'en': ' ships', 'de': ' Schiffen', 'fr': ' navires',
-	'ru': ' кораблей', 'ja': ' 隻から照準されています', 'ko': ' 척에게 조준되고 있습니다', 'es': ' buques' })
-
-(def element BattleFocusedByCount () layout=true
-	(scope
-		(var bi:gfx = "$datahub.getSingleEntity(CC.battleIndication)")
-		(var focused:number = "bi ? bi.alertIndication.focusedEnemies : 0" (event "bi.alertIndication.evFocusedEnemiesChanged"))
-
-		(var locProbe:str = "tr('IDS_DESTROYER')")
-		(var lang:str = "locProbe == '驱逐舰' ? 'zh' : locProbe == 'Zerstörer' ? 'de' : locProbe == 'Эсминец' ? 'ru' : locProbe == '駆逐艦' ? 'ja' : locProbe == '구축함' ? 'ko' : locProbe == 'Destructor' ? 'es' : 'en'")
-	)
-	(style (position = "absolute"))
-
-	(block
-		(bind visible "focused > 0")
-		(style (width = "420") (hitTest = false))
-		(tf
-			(class $TextDefaultBold20NM)
-			(style (textAlign = "left") (textColor = 0xFF3DDC84))
-			(bind text "FOCUS_PREFIX[lang] + focused + FOCUS_SUFFIX[lang]")
-		)
-	)
-)
 

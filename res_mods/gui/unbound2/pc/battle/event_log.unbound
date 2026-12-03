@@ -1,3 +1,10 @@
+# by:YunTianJinShi
+# 战斗播报左边界 = 0.219 (1080p 下 420px), 与战斗日志/已发现列表同一条左边线
+# 纵向 = 0.645 - 30px: 屏幕 y≈624 起, 让出下方的战斗日志(662..750)和已发现列表(811+)
+(def constant EVENT_LOG_LEFT_FRAC 0.219)
+(def constant EVENT_LOG_TOP_FRAC 0.684)
+(def constant EVENT_LOG_LIFT_PX 30)
+
 (def constant EVENT_LOG_MAX_WIDTH 480)
 (def constant EVENT_LOG_SCROLL_AREA_HEIGHT 110)
 (def constant EVENT_LOG_MESSAGE_MIN_HEIGHT 80)
@@ -9,14 +16,17 @@
 
 		(var stageComponent:gfx = "$datahub.getSingleComponent(CC.stage)")
 		(var stageWidth:number = "stageComponent.width" (event "stageComponent.evStageSizeChanged"))
+		(var stageHeight:number = "stageComponent.height" (event "stageComponent.evStageSizeChanged"))
 	)
 
+	# 顶部战斗播报: 统一左对齐 + 上移一行
 	(style
 		(position = "absolute")
-		(align = "center|top")
-		(bind width "stageWidth")
+		(align = "left|top")
+		(bind left "stageWidth * EVENT_LOG_LEFT_FRAC")
+		(bind top "stageHeight * EVENT_LOG_TOP_FRAC - EVENT_LOG_LIFT_PX")
+		(width = "520")
 		(height = "EVENT_LOG_SCROLL_AREA_HEIGHT")
-		(top = 146px)
 		(hitTest = false)
 	)
 
@@ -34,17 +44,17 @@
 
 		(content
 			(style
-				(bind width "stageWidth")
+				(width = 100%)
 				(height = "EVENT_LOG_SCROLL_AREA_HEIGHT")
-				(align = "center")
+				(align = "left")
 			)
 
 			(block
 				(style
-					(width = "EVENT_LOG_MAX_WIDTH")
+					(width = 100%)
 					(height = 100%)
 
-					(align = "center|top")
+					(align = "left|top")
 				)
 
 				(controller $Repeat renderer='EventLogMessage'
@@ -71,7 +81,7 @@
 		(width = 100%)
 		(minHeight = "EVENT_LOG_MESSAGE_MIN_HEIGHT")
 		(position = "absolute")
-		(align = "center|middle")
+		(align = "left|middle")
 	)
 
 	(controller $Animation
@@ -123,13 +133,13 @@
 	(style
 		(width = 100%)
 		(minHeight = "EVENT_LOG_MESSAGE_MIN_HEIGHT")
-		(align = "center|middle")
+		(align = "left|middle")
 	)
 
 	(block
 		(style
-			(width = "EVENT_LOG_MAX_WIDTH")
-			(align = "center|middle")
+			(width = 100%)
+			(align = "left|middle")
 			(paddingTop = 23px)
 		)
 
@@ -137,7 +147,7 @@
 			(bind class "textClass")
 
 			(style
-				(textAlign = "center")
+				(textAlign = "left")
 				(bind textColor "color")
 			)
 
@@ -167,7 +177,7 @@
 	(style
 		(width = 100%)
 		(minHeight = "EVENT_LOG_MESSAGE_MIN_HEIGHT")
-		(align = "center|middle")
+		(align = "left|middle")
 		(backgroundSize = "fill")
 		(backgroundImage = 'url:../battle_hud/central_log/event_log_bg_9scale.png')
 		(scale9grid = [4, 3, 4, 3])
@@ -178,7 +188,7 @@
 			(width = "EVENT_LOG_MAX_WIDTH - EVENT_LOG_MESSAGE_MARGIN")
 			(paddingTop = "SXS")
 			(paddingBottom = "SXS")
-			(align = "center|middle")
+			(align = "left|middle")
 		)
 
 		(block
@@ -189,7 +199,7 @@
 				(alpha = "TS")
 
 				(style
-					(textAlign = "center")
+					(textAlign = "left")
 					(width = "EVENT_LOG_MAX_WIDTH - EVENT_LOG_MESSAGE_MARGIN")
 					(marginBottom = "S")
 				)
@@ -203,7 +213,7 @@
 			(alpha = "TA")
 
 			(style
-				(textAlign = "center")
+				(textAlign = "left")
 				(width = "EVENT_LOG_MAX_WIDTH - EVENT_LOG_MESSAGE_MARGIN")
 				(bind textColor "color")
 			)

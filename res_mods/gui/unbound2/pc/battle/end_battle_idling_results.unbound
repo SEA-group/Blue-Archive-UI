@@ -21,6 +21,7 @@
 (def constant RESULT_IMAGES_WIN ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', '10.png', '11.png', '12.png', '13.png', '14.png', '15.png', '16.png'])
 (def constant RESULT_IMAGES_LOSE ['1.png', '2.png', '3.png', '4.png', '5.png', '6.png', '7.png', '8.png', '9.png', '10.png', '11.png', '12.png', '13.png', '14.png', '15.png', '16.png'])
 (def constant RESULT_IMAGES_COUNT 16)
+(def constant RESULT_ROTATE_SECONDS 2)
 
 (def element EndBattleIdlingResults () layout=true
 	(scope
@@ -36,15 +37,15 @@
 		(var resultAnimName:str = "isReallySpectator ? RESULT_ANIMATION_NAME[SC.Battle.BATTLE_RESULT.DRAW] : RESULT_ANIMATION_NAME[resultId]")
 		(var resultText:str = "isReallySpectator ? toUpper(tr(winnerTeamText)) : toUpper(tr(RESULT_TEXT_IDS[resultId]))")
 		(var resultColorText:number = "isReallySpectator ? RESULT_TEXT_COLOR[SC.Battle.BATTLE_RESULT.DRAW] : RESULT_TEXT_COLOR[resultId]")
-		# ---- 结算自定义图选图 ----
+		# ---- 结算自定义图选图（每 RESULT_ROTATE_SECONDS 秒换一张）----
 		(var stageComponent:gfx = "$datahub.getSingleComponent(CC.stage)")
 		(var stageWidth:number = "stageComponent.width" (event "stageComponent.evStageSizeChanged"))
 		(var stageHeight:number = "stageComponent.height" (event "stageComponent.evStageSizeChanged"))
 
 		(var isWin:bool = "resultId == SC.Battle.BATTLE_RESULT.VICTORY")
-		(var imgTime:number = "currentServerSeconds()" (event "evInfrequent"))
-		(var imgIdx:number = "imgTime % RESULT_IMAGES_COUNT")
-		(var resultImageUrl:str = "isWin ? ('url:../biaoqing/win/' + RESULT_IMAGES_WIN[imgIdx]) : ('url:../biaoqing/lose/' + RESULT_IMAGES_LOSE[imgIdx])")
+		(var imgTick:number = "floor(currentServerSeconds() / RESULT_ROTATE_SECONDS)" (event "evInfrequent"))
+		(var imgIdx:number = "imgTick % RESULT_IMAGES_COUNT")
+		(var resultImageUrl:str = "isWin ? ('url:../jiesuan/win/' + RESULT_IMAGES_WIN[imgIdx]) : ('url:../jiesuan/lose/' + RESULT_IMAGES_LOSE[imgIdx])")
 
 
 		
